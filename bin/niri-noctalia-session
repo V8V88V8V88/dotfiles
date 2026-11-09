@@ -1,0 +1,2 @@
+#!/bin/sh
+exec niri --session -c "$HOME/.config/niri/noctalia.kdl"

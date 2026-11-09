@@ -1,0 +1,174 @@
+[shell]
+font_family = "Adwaita Sans"
+corner_radius_scale = 1.1667
+time_format = "{:%-I:%M %p}"
+date_format = "%A, %B %-d"
+setup_wizard_enabled = false
+
+    [shell.panel]
+    transparency_mode = "glass"
+    borders = true
+    border_color = "#ffffff59"
+    border_width = 1.0
+    shadow = true
+    launcher_placement = "floating"
+    launcher_position = "center"
+    clipboard_placement = "floating"
+    clipboard_position = "center"
+    control_center_placement = "floating"
+    session_placement = "floating"
+    session_position = "center"
+    wallpaper_placement = "floating"
+    wallpaper_position = "center"
+
+    [shell.launcher]
+    compact = true
+    categories = false
+    show_session_button = false
+    show_settings_button = false
+    search_position = "top"
+    width = 640
+    show_navigation_labels = false
+
+    [shell.animation]
+    enabled = true
+    speed = 1.15
+
+[location]
+auto_locate = true
+
+[weather]
+enabled = true
+unit = "celsius"
+
+[wallpaper]
+directory = "/home/v8v88v8v88/Pictures/Walls"
+
+    [wallpaper.automation]
+    enabled = true
+    interval_seconds = 900
+    order = "random"
+
+[bar]
+order = [ "default" ]
+
+    [bar.default]
+    position = "top"
+    thickness = 34
+    background_opacity = 0.3
+    compositor_blur = true
+    shadow = false
+    contact_shadow = false
+    concave_edge_corners = false
+    border_width = 0.0
+    radius = 0
+    radius_top_left = 0
+    radius_top_right = 0
+    radius_bottom_left = 0
+    radius_bottom_right = 0
+    margin_edge = 0
+    margin_ends = 0
+    margin_opposite_edge = 0
+    padding = 14
+    widget_spacing = 12
+    capsule = false
+    font_scale = 0.9
+    scale = 1.1
+    font_weight = 600
+    hover_highlight = true
+    start = [ "workspaces", "active_window" ]
+    center = [ "media", "clock", "weather" ]
+    end = [ "temp", "tray", "clipboard", "notifications", "battery", "control-center", "session" ]
+
+[widget.workspaces]
+type = "workspaces"
+style = "regular"
+show_labels = false
+active_pill_size = 1.0
+inactive_pill_size = 1.0
+pill_scale = 0.8
+focused_color = "#ffffffe6"
+occupied_color = "#ffffff59"
+empty_color = "#ffffff2e"
+
+[widget.active_window]
+type = "active_window"
+icon_size = 16.0
+max_length = 260.0
+min_length = 0.0
+
+[widget.media]
+type = "media"
+max_length = 200.0
+min_length = 0.0
+hide_when_no_media = false
+
+[widget.clock]
+type = "clock"
+format = "{:%a %-d %b  •  %-I:%M %p}"
+
+[widget.weather]
+type = "weather"
+show_condition = false
+show_temperature = true
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.notifications]
+type = "notifications"
+hide_when_no_unread = false
+
+[widget.battery]
+type = "battery"
+display_mode = "graphic"
+show_label = false
+
+[dock]
+enabled = true
+position = "bottom"
+icon_size = 40
+background_opacity = 0.35
+compositor_blur = true
+border = "#ffffff33"
+border_width = 1.0
+radius = 20
+radius_top_left = 20
+radius_top_right = 20
+radius_bottom_left = 20
+radius_bottom_right = 20
+margin_edge = 8
+item_spacing = 7
+main_axis_padding = 8
+cross_axis_padding = 6
+magnification = true
+magnification_scale = 1.4
+active_scale = 1.0
+inactive_scale = 1.0
+inactive_opacity = 1.0
+show_dots = true
+show_running = true
+show_instance_count = false
+smart_auto_hide = true
+reserve_space = false
+layer = "top"
+launcher_position = "none"
+pinned = [ "zen-browser", "com.mitchellh.ghostty", "org.gnome.Nautilus", "org.telegram.desktop", "com.discordapp.Discord", "steam", "Cider", "io.github.kolunmi.Bazaar" ]
+
+[widget.control-center]
+type = "control-center"
+glyph = "adjustments-horizontal"
+
+[backdrop]
+enabled = false
+blur_intensity = 0.5
+tint_intensity = 0.3
+
+[theme]
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "muted"
+
+[plugins]
+enabled = [ "noctalia/notes" ]

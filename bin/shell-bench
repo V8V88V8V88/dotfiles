@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+set -u
+
+OUT_DIR="$HOME/.local/share/shell-bench"
+mkdir -p "$OUT_DIR"
+
+if [ "${1:-}" = "compare" ]; then
+    for f in "$OUT_DIR"/*.txt; do
+        [ -e "$f" ] || { echo "no results yet"; exit 1; }
+        echo "=== $(basename "$f") ==="
+        cat "$f"
+        echo
+    done
+    exit 0
+fi
+
+IDLE_SECS="${1:-300}"
+CYCLES="${2:-15}"
+HZ=$(getconf CLK_TCK)
+RAPL=/sys/class/powercap/intel-rapl:0/energy_uj
+
+if pgrep -x noctalia >/dev/null; then
+    SHELL_NAME=noctalia
+    ROOT=$(pgrep -x noctalia | head -1)
+    open_launcher()  { noctalia msg panel-open launcher >/dev/null; }
+    close_launcher() { noctalia msg panel-close >/dev/null; }
+    open_cc()        { noctalia msg panel-open control-center >/dev/null; }
+    close_cc()       { noctalia msg panel-close >/dev/null; }
+elif pgrep -f '^/usr/bin/dms run' >/dev/null; then
+    SHELL_NAME=dms
+    ROOT=$(pgrep -f '^/usr/bin/dms run' | head -1)
+    open_launcher()  { dms ipc call launcher open >/dev/null; }
+    close_launcher() { dms ipc call launcher close >/dev/null; }
+    open_cc()        { dms ipc call control-center open >/dev/null; }
+    close_cc()       { dms ipc call control-center hide >/dev/null; }
+else
+    echo "neither noctalia nor dms is running"; exit 1
+fi
+
+tree_pids() {
+    local p=$1
+    echo "$p"
+    for c in $(cat /proc/"$p"/task/*/children 2>/dev/null); do tree_pids "$c"; done
+}
+
+cpu_ticks() {
+    local t=0 p
+    for p in $(tree_pids "$ROOT"); do
+        [ -r /proc/"$p"/stat ] || continue
+        t=$((t + $(awk '{print $14+$15+$16+$17}' /proc/"$p"/stat)))
+    done
+    echo "$t"
+}
+
+ctx_switches() {
+    local t=0 p
+    for p in $(tree_pids "$ROOT"); do
+        t=$((t + $(cat /proc/"$p"/task/*/status 2>/dev/null | awk '/ctxt_switches/{s+=$2} END{print s+0}')))
+    done
+    echo "$t"
+}
+
+mem_kb() {
+    local p
+    for p in $(tree_pids "$ROOT"); do
+        cat /proc/"$p"/smaps_rollup 2>/dev/null
+    done | awk '/^Pss:/{pss+=$2} /^Rss:/{rss+=$2} /^Private_(Clean|Dirty):/{uss+=$2} /^Swap:/{sw+=$2} END{print pss, rss, uss, sw}'
+}
+
+nthreads() {
+    local t=0 p
+    for p in $(tree_pids "$ROOT"); do t=$((t + $(ls /proc/"$p"/task 2>/dev/null | wc -l))); done
+    echo "$t"
+}
+
+sys_busy() { awk '/^cpu /{print $2+$3+$4+$7+$8, $2+$3+$4+$5+$6+$7+$8}' /proc/stat; }
+rapl() { [ -r "$RAPL" ] && cat "$RAPL" || echo 0; }
+now_ms() { date +%s%3N; }
+
+echo "shell: $SHELL_NAME (pid $ROOT), uptime of shell: $(ps -o etimes= -p "$ROOT" | tr -d ' ')s"
+echo "idle test: ${IDLE_SECS}s -- do not touch mouse/keyboard, keep panels closed"
+
+read -r PSS0 RSS0 USS0 SW0 <<<"$(mem_kb)"
+C0=$(cpu_ticks); X0=$(ctx_switches); E0=$(rapl); read -r B0 T0 <<<"$(sys_busy)"; S0=$(now_ms)
+PSS_MAX=$PSS0; PSS_SUM=0; N=0
+END=$(( $(date +%s) + IDLE_SECS ))
+while [ "$(date +%s)" -lt "$END" ]; do
+    sleep 5
+    read -r p _ _ _ <<<"$(mem_kb)"
+    PSS_SUM=$((PSS_SUM + p)); N=$((N + 1))
+    [ "$p" -gt "$PSS_MAX" ] && PSS_MAX=$p
+    printf '\r  %3ds left, PSS %d MB   ' $((END - $(date +%s))) $((p / 1024))
+done
+echo
+read -r PSS1 RSS1 USS1 SW1 <<<"$(mem_kb)"
+C1=$(cpu_ticks); X1=$(ctx_switches); E1=$(rapl); read -r B1 T1 <<<"$(sys_busy)"; S1=$(now_ms)
+EL=$(( S1 - S0 ))
+
+IDLE_CPU=$(echo "scale=3; ($C1-$C0)*100000/$HZ/$EL" | bc)
+IDLE_CTX=$(echo "scale=1; ($X1-$X0)*1000/$EL" | bc)
+IDLE_W=$(echo "scale=2; ($E1-$E0)/1000/$EL" | bc)
+SYS_CPU=$(echo "scale=2; ($B1-$B0)*100/($T1-$T0)" | bc)
+PSS_AVG=$(( PSS_SUM / (N > 0 ? N : 1) ))
+
+echo "active test: $CYCLES x (launcher open/close + control-center open/close)"
+C0=$(cpu_ticks); E0=$(rapl); S0=$(now_ms); LAT=0
+for i in $(seq "$CYCLES"); do
+    a=$(now_ms); open_launcher; b=$(now_ms); LAT=$((LAT + b - a)); sleep 0.6
+    close_launcher; sleep 0.4
+    a=$(now_ms); open_cc; b=$(now_ms); LAT=$((LAT + b - a)); sleep 0.6
+    close_cc; sleep 0.4
+done
+C1=$(cpu_ticks); E1=$(rapl); S1=$(now_ms); EL2=$(( S1 - S0 ))
+read -r PSS2 RSS2 USS2 SW2 <<<"$(mem_kb)"
+ACT_CPU_MS=$(echo "scale=1; ($C1-$C0)*1000/$HZ/($CYCLES*2)" | bc)
+ACT_CPU=$(echo "scale=2; ($C1-$C0)*100000/$HZ/$EL2" | bc)
+ACT_W=$(echo "scale=2; ($E1-$E0)/1000/$EL2" | bc)
+IPC_MS=$(( LAT / (CYCLES * 2) ))
+
+F="$OUT_DIR/$SHELL_NAME-$(date +%Y%m%d-%H%M%S).txt"
+{
+    echo "shell            : $SHELL_NAME"
+    echo "date             : $(date '+%F %T')"
+    echo "shell uptime     : $(ps -o etimes= -p "$ROOT" | tr -d ' ')s"
+    echo "processes/threads: $(tree_pids "$ROOT" | wc -l) / $(nthreads)"
+    echo "--- idle (${IDLE_SECS}s) ---"
+    echo "PSS start/avg/max/end : $((PSS0/1024)) / $((PSS_AVG/1024)) / $((PSS_MAX/1024)) / $((PSS1/1024)) MB"
+    echo "USS (private) end     : $((USS1/1024)) MB"
+    echo "RSS end               : $((RSS1/1024)) MB"
+    echo "swap end              : $((SW1/1024)) MB"
+    echo "shell CPU             : ${IDLE_CPU}% of one core"
+    echo "wakeups (ctx sw/s)    : $IDLE_CTX"
+    echo "whole system CPU      : ${SYS_CPU}%"
+    echo "CPU package power     : ${IDLE_W} W"
+    echo "--- active ($CYCLES cycles) ---"
+    echo "CPU per panel open    : ${ACT_CPU_MS} ms"
+    echo "shell CPU while active: ${ACT_CPU}% of one core"
+    echo "IPC response          : ${IPC_MS} ms"
+    echo "CPU package power     : ${ACT_W} W"
+    echo "PSS after active      : $((PSS2/1024)) MB"
+} | tee "$F"
+echo "saved: $F"

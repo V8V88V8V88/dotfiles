@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Niri (Noctalia)
+Comment=Niri with Noctalia shell
+Exec=/home/v8v88v8v88/.local/bin/niri-noctalia-session
+Type=Application
+DesktopNames=niri
