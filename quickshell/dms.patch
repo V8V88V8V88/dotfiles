@@ -1,6 +1,6 @@
 diff -ruN a/DCommon/Widgets/StyledText.qml b/DCommon/Widgets/StyledText.qml
---- a/DCommon/Widgets/StyledText.qml	2026-10-21 11:04:13.132700782 +0530
-+++ b/DCommon/Widgets/StyledText.qml	2026-10-21 11:04:13.135164225 +0530
+--- a/DCommon/Widgets/StyledText.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/DCommon/Widgets/StyledText.qml	2026-12-15 01:21:46.057985198 +0530
 @@ -44,7 +44,18 @@
      color: Style.surfaceText
      font.pixelSize: Appearance.fontSize.normal
@@ -21,10 +21,72 @@ diff -ruN a/DCommon/Widgets/StyledText.qml b/DCommon/Widgets/StyledText.qml
      textFormat: Text.PlainText
      wrapMode: Text.WordWrap
      elide: Text.ElideRight
+diff -ruN a/Modals/DLauncherV2/Components/LauncherMetrics.qml b/Modals/DLauncherV2/Components/LauncherMetrics.qml
+--- a/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:21:45.999418016 +0530
+@@ -87,13 +87,14 @@
+         return chromeHeight + (footer ? footerHeight : Theme.spacingM) + edgeInset + sectionBand + sizeRows(size) * (rowHeight + rowGap) + fadeLength;
+     }
+ 
+-    function spotlightRadius(width) {
+-        return Theme.fullRadius(width, pillHeight);
++    function spotlightRadius(width, barHeight) {
++        return Math.min(width, barHeight || pillHeight) / 2;
+     }
+ 
+-    function spotlightBottomRadius(width, contentHeight) {
+-        const pill = spotlightRadius(width);
+-        const t = Math.max(0, Math.min(1, (contentHeight - pillHeight) / Math.max(1, Theme.windowRadius)));
++    function spotlightBottomRadius(width, contentHeight, barHeight) {
++        const bar = barHeight || pillHeight;
++        const pill = spotlightRadius(width, bar);
++        const t = Math.max(0, Math.min(1, (contentHeight - bar) / Math.max(1, Theme.windowRadius)));
+         return pill + (Theme.windowRadius - pill) * t;
+     }
+ 
+diff -ruN a/Modals/DLauncherV2/Components/LauncherSearchField.qml b/Modals/DLauncherV2/Components/LauncherSearchField.qml
+--- a/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:21:45.999520368 +0530
+@@ -59,7 +59,10 @@
+     textColor: Theme.onSurface
+     font.pixelSize: Theme.fontSizeLarge
+     backgroundColor: flat ? "transparent" : Theme.chipSurface
+-    normalBorderColor: flat ? "transparent" : Theme.outlineVariant
++    normalBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : Theme.outlineVariant
++    focusedBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : (Theme.focusRingWidth > 0 ? Theme.focusRingColor : normalBorderColor)
++    focusedBorderWidth: flat ? 1 : Math.max(borderWidth, Theme.focusRingWidth)
++    cornerRadius: flat ? Math.min(width, height) / 2 : Theme.fullRadius(width, height)
+     leadingContent: pluginName ? pluginBadge : null
+     rightAccessoryWidth: modeViewport.visible ? modeViewport.width + Theme.spacingS : 0
+ 
+diff -ruN a/Modals/DLauncherV2/DLauncherV2ModalHost.qml b/Modals/DLauncherV2/DLauncherV2ModalHost.qml
+--- a/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:21:46.000368525 +0530
+@@ -104,6 +104,7 @@
+ 
+     readonly property int baseWidth: LauncherMetrics.sizeWidth(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
+     readonly property int baseHeight: LauncherMetrics.sizeHeight(_dmenuSizeOverride || SettingsData.dankLauncherV2Size, paintedBorderWidth, !_dmenuActive && LauncherMetrics.footerShown(SettingsData.dankLauncherV2Size))
++    readonly property real _spotlightBarH: spotlightContent?.searchAreaHeight ?? LauncherMetrics.pillHeight
+     readonly property real _contentImplicitH: launcherContentLoader.item?.implicitHeight ?? LauncherMetrics.pillHeight
+     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
+     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
+@@ -188,9 +189,9 @@
+     readonly property int launcherAnimationDuration: frameOwnsConnectedChrome ? Theme.popoutAnimationDuration : Theme.modalAnimationDuration
+     readonly property list<real> launcherEnterCurve: frameOwnsConnectedChrome ? Theme.variantPopoutEnterCurve : Theme.variantModalEnterCurve
+     readonly property list<real> launcherExitCurve: frameOwnsConnectedChrome ? Theme.variantPopoutExitCurve : Theme.variantModalExitCurve
+-    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
+-    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
+-    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
++    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : spotlight ? Theme.withAlpha(Theme.hostSurface, 0.55) : Theme.floatingWindowSurface
++    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth, _spotlightBarH) : Theme.windowRadius
++    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH, _spotlightBarH) : cornerRadius
+     readonly property color borderColor: {
+         if (!SettingsData.dankLauncherV2BorderEnabled)
+             return Theme.outlineMedium;
 diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
---- a/Modules/DBar/DBarBody.qml	2026-10-21 11:04:13.143211911 +0530
-+++ b/Modules/DBar/DBarBody.qml	2026-10-21 11:04:13.145304978 +0530
-@@ -481,7 +481,7 @@
+--- a/Modules/DBar/DBarBody.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/DBar/DBarBody.qml	2026-12-15 01:21:46.023040698 +0530
+@@ -509,7 +509,7 @@
          id: barBlur
          visible: false
  
@@ -33,7 +95,7 @@ diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
          readonly property bool islandTranslucent: !!barWindow.islandHost && barWindow.islandHost.surfaceOpacity > 0 && barWindow.islandHost.surfaceOpacity < 1
          readonly property bool islandNotch: barWindow.islandHost?.notch ?? false
          readonly property bool satelliteTranslucent: barWindow.islandSatelliteBackground && barWindow.islandSatellitesEnabled && barWindow.islandSatelliteOpacity > 0 && barWindow.islandSatelliteOpacity < 1
-@@ -623,7 +623,16 @@
+@@ -653,7 +653,16 @@
      readonly property color _hostSurface: SettingsData.barSurfaceColor(barConfig)
      readonly property string _barId: barConfig?.id ?? "default"
      readonly property real _backgroundAlpha: SettingsData.barTransparency(barConfig)
@@ -50,8 +112,8 @@ diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
 +    readonly property color _bgColor: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? Theme.frameSurfaceColor : Theme.withAlpha(_hostSurface, Math.max(_backgroundAlpha, _windowTintAlpha))
      readonly property real _dpr: CompositorService.getScreenScale(barWindow.screen)
  
-     property string screenName: modelData.name
-@@ -657,6 +666,7 @@
+     property string screenName: modelData?.name ?? ""
+@@ -687,6 +696,7 @@
  
      function _updateHasMaximizedToplevel() {
          hasMaximizedToplevel = (barConfig?.maximizeDetection ?? true) && CompositorService.maximizedWindowOnScreen(screenName);
@@ -60,8 +122,8 @@ diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
  
      function _updateShouldHideForWindows() {
 diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
---- a/Modules/DBar/DBarContent.qml	2026-12-15 01:18:14.498756740 +0530
-+++ b/Modules/DBar/DBarContent.qml	2026-12-15 00:39:19.836797674 +0530
+--- a/Modules/DBar/DBarContent.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/DBar/DBarContent.qml	2026-12-15 01:21:46.023103406 +0530
 @@ -1,4 +1,5 @@
  import QtQuick
 +import QtQuick.Effects
@@ -165,9 +227,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
                  overrideAxisLayout: true
                  forceVerticalLayout: true
 diff -ruN a/Modules/Dock/DockAppButton.qml b/Modules/Dock/DockAppButton.qml
---- a/Modules/Dock/DockAppButton.qml	2026-10-21 11:04:13.174664830 +0530
-+++ b/Modules/Dock/DockAppButton.qml	2026-10-21 11:04:13.176938165 +0530
-@@ -404,6 +404,7 @@
+--- a/Modules/Dock/DockAppButton.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/Dock/DockAppButton.qml	2026-12-15 01:23:56.366791652 +0530
+@@ -424,6 +424,7 @@
          hovered: root.isHovered
          suppressed: mouseArea.pressed || root.dragging
          barHosted: root.dockApps?.barHosted ?? false
@@ -175,17 +237,9 @@ diff -ruN a/Modules/Dock/DockAppButton.qml b/Modules/Dock/DockAppButton.qml
          position: root.options.position
          distance: root.actualIconSize
      }
-@@ -480,6 +481,7 @@
-                 smooth: true
-                 asynchronous: true
-                 visible: status === Image.Ready && !coreIcon.visible
-+                backer.sourceSize: Qt.size(Math.ceil(implicitSize * 2), Math.ceil(implicitSize * 2))
-                 opacity: root.isMinimized ? 0.4 : 1
-                 layer.enabled: appData && Paths.isDmsAppId(appData.appId)
-                 layer.smooth: true
 diff -ruN a/Modules/Dock/DockHoverBounce.qml b/Modules/Dock/DockHoverBounce.qml
---- a/Modules/Dock/DockHoverBounce.qml	2026-10-21 11:04:13.185496538 +0530
-+++ b/Modules/Dock/DockHoverBounce.qml	2026-10-21 11:04:13.187785908 +0530
+--- a/Modules/Dock/DockHoverBounce.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/Dock/DockHoverBounce.qml	2026-12-15 01:21:46.007168835 +0530
 @@ -10,7 +10,8 @@
      property int position: SettingsData.Position.Bottom
      property real distance: 40
@@ -197,8 +251,8 @@ diff -ruN a/Modules/Dock/DockHoverBounce.qml b/Modules/Dock/DockHoverBounce.qml
  
      onHoveredChanged: {
 diff -ruN a/Modules/Dock/DockLauncherButton.qml b/Modules/Dock/DockLauncherButton.qml
---- a/Modules/Dock/DockLauncherButton.qml	2026-10-21 11:04:13.196090163 +0530
-+++ b/Modules/Dock/DockLauncherButton.qml	2026-10-21 11:04:13.198418260 +0530
+--- a/Modules/Dock/DockLauncherButton.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/Dock/DockLauncherButton.qml	2026-12-15 01:21:46.007197261 +0530
 @@ -47,6 +47,7 @@
          hovered: root.isHovered
          suppressed: mouseArea.pressed
@@ -208,8 +262,8 @@ diff -ruN a/Modules/Dock/DockLauncherButton.qml b/Modules/Dock/DockLauncherButto
          distance: root.actualIconSize
      }
 diff -ruN a/Modules/Dock/DockTrashButton.qml b/Modules/Dock/DockTrashButton.qml
---- a/Modules/Dock/DockTrashButton.qml	2026-10-21 11:04:13.206290832 +0530
-+++ b/Modules/Dock/DockTrashButton.qml	2026-10-21 11:04:13.208344253 +0530
+--- a/Modules/Dock/DockTrashButton.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/Dock/DockTrashButton.qml	2026-12-15 01:21:46.007226162 +0530
 @@ -21,6 +21,7 @@
          hovered: root.isHovered
          suppressed: mouseArea.pressed
@@ -219,8 +273,8 @@ diff -ruN a/Modules/Dock/DockTrashButton.qml b/Modules/Dock/DockTrashButton.qml
          distance: root.actualIconSize
      }
 diff -ruN a/Modules/SurfaceWidgets/SurfaceStrip.qml b/Modules/SurfaceWidgets/SurfaceStrip.qml
---- a/Modules/SurfaceWidgets/SurfaceStrip.qml	2026-10-21 11:04:13.215643289 +0530
-+++ b/Modules/SurfaceWidgets/SurfaceStrip.qml	2026-10-21 11:04:13.217783536 +0530
+--- a/Modules/SurfaceWidgets/SurfaceStrip.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Modules/SurfaceWidgets/SurfaceStrip.qml	2026-12-15 01:21:46.027887913 +0530
 @@ -176,8 +176,8 @@
      Behavior on magnificationProgress {
          enabled: !SettingsData.reduceMotion && Theme.currentAnimationSpeed !== SettingsData.AnimationSpeed.None
@@ -233,9 +287,9 @@ diff -ruN a/Modules/SurfaceWidgets/SurfaceStrip.qml b/Modules/SurfaceWidgets/Sur
      }
      readonly property var sizes: {
 diff -ruN a/Widgets/BatteryMeter.qml b/Widgets/BatteryMeter.qml
---- a/Widgets/BatteryMeter.qml	2026-10-21 11:04:13.225034512 +0530
-+++ b/Widgets/BatteryMeter.qml	2026-10-21 11:04:13.227223405 +0530
-@@ -42,7 +42,7 @@
+--- a/Widgets/BatteryMeter.qml	2026-11-08 05:30:00.000000000 +0530
++++ b/Widgets/BatteryMeter.qml	2026-12-15 01:21:46.038873572 +0530
+@@ -43,7 +43,7 @@
              return BatteryService.levelColor;
          if (root.lowState)
              return Theme.error;
@@ -244,7 +298,7 @@ diff -ruN a/Widgets/BatteryMeter.qml b/Widgets/BatteryMeter.qml
      }
      readonly property color dimColor: Theme.withAlpha(root.fillColor, root.hovered ? 0.6 : 0.48)
      readonly property color trackColor: {
-@@ -59,7 +59,7 @@
+@@ -60,7 +60,7 @@
              return Theme.isLightColor(Theme.surface) ? Theme.surfaceText : Theme.surface;
          return Theme.isLightColor(Theme.surface) ? Theme.surface : Theme.surfaceText;
      }
@@ -253,65 +307,3 @@ diff -ruN a/Widgets/BatteryMeter.qml b/Widgets/BatteryMeter.qml
      readonly property string numberText: Math.round(root.level).toString()
      readonly property bool boltVisible: root.charging && root.showBolt && !root.duo
      readonly property bool numberInside: !root.vertical && root.showNumber && BatteryService.batteryAvailable
-diff -ruN a/Modals/DLauncherV2/Components/LauncherMetrics.qml b/Modals/DLauncherV2/Components/LauncherMetrics.qml
---- a/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:17:52.053945632 +0530
-+++ b/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:11:30.211369148 +0530
-@@ -66,13 +66,14 @@
-         }
-     }
- 
--    function spotlightRadius(width) {
--        return Theme.fullRadius(width, pillHeight);
-+    function spotlightRadius(width, barHeight) {
-+        return Math.min(width, barHeight || pillHeight) / 2;
-     }
- 
--    function spotlightBottomRadius(width, contentHeight) {
--        const pill = spotlightRadius(width);
--        const t = Math.max(0, Math.min(1, (contentHeight - pillHeight) / Theme.windowRadius));
-+    function spotlightBottomRadius(width, contentHeight, barHeight) {
-+        const bar = barHeight || pillHeight;
-+        const pill = spotlightRadius(width, bar);
-+        const t = Math.max(0, Math.min(1, (contentHeight - bar) / Theme.windowRadius));
-         return pill + (Theme.windowRadius - pill) * t;
-     }
- 
-diff -ruN a/Modals/DLauncherV2/Components/LauncherSearchField.qml b/Modals/DLauncherV2/Components/LauncherSearchField.qml
---- a/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:17:52.058564335 +0530
-+++ b/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:12:34.621747929 +0530
-@@ -59,7 +59,10 @@
-     textColor: Theme.onSurface
-     font.pixelSize: Theme.fontSizeLarge
-     backgroundColor: flat ? "transparent" : Theme.chipSurface
--    normalBorderColor: flat ? "transparent" : Theme.outlineVariant
-+    normalBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : Theme.outlineVariant
-+    focusedBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : (Theme.focusRingWidth > 0 ? Theme.focusRingColor : normalBorderColor)
-+    focusedBorderWidth: flat ? 1 : Math.max(borderWidth, Theme.focusRingWidth)
-+    cornerRadius: flat ? Math.min(width, height) / 2 : Theme.fullRadius(width, height)
-     leadingContent: pluginName ? pluginBadge : null
-     rightAccessoryWidth: modeViewport.visible ? modeViewport.width + Theme.spacingS : 0
- 
-diff -ruN a/Modals/DLauncherV2/DLauncherV2ModalHost.qml b/Modals/DLauncherV2/DLauncherV2ModalHost.qml
---- a/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:17:52.056330560 +0530
-+++ b/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:11:30.211833207 +0530
-@@ -101,6 +101,7 @@
- 
-     readonly property int baseWidth: LauncherMetrics.sizeWidth(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
-     readonly property int baseHeight: LauncherMetrics.sizeHeight(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
-+    readonly property real _spotlightBarH: spotlightContent?.searchAreaHeight ?? LauncherMetrics.pillHeight
-     readonly property real _contentImplicitH: launcherContentLoader.item?.implicitHeight ?? LauncherMetrics.pillHeight
-     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
-     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
-@@ -185,9 +186,9 @@
-     readonly property int launcherAnimationDuration: frameOwnsConnectedChrome ? Theme.popoutAnimationDuration : Theme.modalAnimationDuration
-     readonly property list<real> launcherEnterCurve: frameOwnsConnectedChrome ? Theme.variantPopoutEnterCurve : Theme.variantModalEnterCurve
-     readonly property list<real> launcherExitCurve: frameOwnsConnectedChrome ? Theme.variantPopoutExitCurve : Theme.variantModalExitCurve
--    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
--    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
--    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
-+    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : spotlight ? Theme.withAlpha(Theme.hostSurface, 0.55) : Theme.floatingWindowSurface
-+    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth, _spotlightBarH) : Theme.windowRadius
-+    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH, _spotlightBarH) : cornerRadius
-     readonly property color borderColor: {
-         if (!SettingsData.dankLauncherV2BorderEnabled)
-             return Theme.outlineMedium;
