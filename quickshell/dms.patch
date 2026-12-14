@@ -60,8 +60,8 @@ diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
  
      function _updateShouldHideForWindows() {
 diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
---- a/Modules/DBar/DBarContent.qml	2026-10-21 11:04:13.152878139 +0530
-+++ b/Modules/DBar/DBarContent.qml	2026-10-21 11:04:13.154997749 +0530
+--- a/Modules/DBar/DBarContent.qml	2026-12-15 01:18:14.498756740 +0530
++++ b/Modules/DBar/DBarContent.qml	2026-12-15 00:39:19.836797674 +0530
 @@ -1,4 +1,5 @@
  import QtQuick
 +import QtQuick.Effects
@@ -75,9 +75,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
@@ -91,9 +91,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
@@ -107,9 +107,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
@@ -123,9 +123,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
@@ -139,9 +139,9 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
@@ -155,32 +155,15 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
 +                layer.enabled: !Theme.isLightMode
 +                layer.effect: MultiEffect {
 +                    shadowEnabled: true
-+                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-+                    shadowBlur: 0.35
-+                    blurMax: 8
++                    shadowColor: Qt.rgba(0, 0, 0, 0.9)
++                    shadowBlur: 0.55
++                    blurMax: 14
 +                    shadowVerticalOffset: 1
 +                    shadowHorizontalOffset: 0
 +                }
                  edgeIsScreenEdge: !topBarContent.hasAdjacentBottomBarLive
                  overrideAxisLayout: true
                  forceVerticalLayout: true
-diff -ruN a/Modules/DBar/Widgets/Battery.qml b/Modules/DBar/Widgets/Battery.qml
---- a/Modules/DBar/Widgets/Battery.qml	2026-10-21 11:04:13.163444717 +0530
-+++ b/Modules/DBar/Widgets/Battery.qml	2026-10-21 11:04:13.166082281 +0530
-@@ -30,10 +30,10 @@
-     readonly property bool showPower: BatteryService.isCharging ? showPowerCharging : showPowerDischarging
-     readonly property bool critical: SettingsData.batteryCriticalAnimation && BatteryService.isCriticalBattery && !BatteryService.isCharging
-     property real criticalPulse: 0
--    readonly property color criticalForeground: battery.mixColor(Theme.error, Theme.surface, criticalPulse)
-+    readonly property color criticalForeground: battery.mixColor(Theme.error, defaultContentColor, criticalPulse)
- 
--    fillColor: critical ? battery.mixColor(defaultFillColor, Theme.error, criticalPulse) : defaultFillColor
--    contentColor: critical ? battery.mixColor(defaultContentColor, Theme.surface, criticalPulse) : defaultContentColor
-+    fillColor: defaultFillColor
-+    contentColor: critical ? battery.criticalForeground : defaultContentColor
- 
-     function mixColor(from, to, progress) {
-         return Qt.rgba(from.r + (to.r - from.r) * progress, from.g + (to.g - from.g) * progress, from.b + (to.b - from.b) * progress, from.a + (to.a - from.a) * progress);
 diff -ruN a/Modules/Dock/DockAppButton.qml b/Modules/Dock/DockAppButton.qml
 --- a/Modules/Dock/DockAppButton.qml	2026-10-21 11:04:13.174664830 +0530
 +++ b/Modules/Dock/DockAppButton.qml	2026-10-21 11:04:13.176938165 +0530
@@ -270,3 +253,65 @@ diff -ruN a/Widgets/BatteryMeter.qml b/Widgets/BatteryMeter.qml
      readonly property string numberText: Math.round(root.level).toString()
      readonly property bool boltVisible: root.charging && root.showBolt && !root.duo
      readonly property bool numberInside: !root.vertical && root.showNumber && BatteryService.batteryAvailable
+diff -ruN a/Modals/DLauncherV2/Components/LauncherMetrics.qml b/Modals/DLauncherV2/Components/LauncherMetrics.qml
+--- a/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:17:52.053945632 +0530
++++ b/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:11:30.211369148 +0530
+@@ -66,13 +66,14 @@
+         }
+     }
+ 
+-    function spotlightRadius(width) {
+-        return Theme.fullRadius(width, pillHeight);
++    function spotlightRadius(width, barHeight) {
++        return Math.min(width, barHeight || pillHeight) / 2;
+     }
+ 
+-    function spotlightBottomRadius(width, contentHeight) {
+-        const pill = spotlightRadius(width);
+-        const t = Math.max(0, Math.min(1, (contentHeight - pillHeight) / Theme.windowRadius));
++    function spotlightBottomRadius(width, contentHeight, barHeight) {
++        const bar = barHeight || pillHeight;
++        const pill = spotlightRadius(width, bar);
++        const t = Math.max(0, Math.min(1, (contentHeight - bar) / Theme.windowRadius));
+         return pill + (Theme.windowRadius - pill) * t;
+     }
+ 
+diff -ruN a/Modals/DLauncherV2/Components/LauncherSearchField.qml b/Modals/DLauncherV2/Components/LauncherSearchField.qml
+--- a/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:17:52.058564335 +0530
++++ b/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:12:34.621747929 +0530
+@@ -59,7 +59,10 @@
+     textColor: Theme.onSurface
+     font.pixelSize: Theme.fontSizeLarge
+     backgroundColor: flat ? "transparent" : Theme.chipSurface
+-    normalBorderColor: flat ? "transparent" : Theme.outlineVariant
++    normalBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : Theme.outlineVariant
++    focusedBorderColor: flat ? Theme.withAlpha(Theme.onSurface, 0.28) : (Theme.focusRingWidth > 0 ? Theme.focusRingColor : normalBorderColor)
++    focusedBorderWidth: flat ? 1 : Math.max(borderWidth, Theme.focusRingWidth)
++    cornerRadius: flat ? Math.min(width, height) / 2 : Theme.fullRadius(width, height)
+     leadingContent: pluginName ? pluginBadge : null
+     rightAccessoryWidth: modeViewport.visible ? modeViewport.width + Theme.spacingS : 0
+ 
+diff -ruN a/Modals/DLauncherV2/DLauncherV2ModalHost.qml b/Modals/DLauncherV2/DLauncherV2ModalHost.qml
+--- a/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:17:52.056330560 +0530
++++ b/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:11:30.211833207 +0530
+@@ -101,6 +101,7 @@
+ 
+     readonly property int baseWidth: LauncherMetrics.sizeWidth(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
+     readonly property int baseHeight: LauncherMetrics.sizeHeight(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
++    readonly property real _spotlightBarH: spotlightContent?.searchAreaHeight ?? LauncherMetrics.pillHeight
+     readonly property real _contentImplicitH: launcherContentLoader.item?.implicitHeight ?? LauncherMetrics.pillHeight
+     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
+     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
+@@ -185,9 +186,9 @@
+     readonly property int launcherAnimationDuration: frameOwnsConnectedChrome ? Theme.popoutAnimationDuration : Theme.modalAnimationDuration
+     readonly property list<real> launcherEnterCurve: frameOwnsConnectedChrome ? Theme.variantPopoutEnterCurve : Theme.variantModalEnterCurve
+     readonly property list<real> launcherExitCurve: frameOwnsConnectedChrome ? Theme.variantPopoutExitCurve : Theme.variantModalExitCurve
+-    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : Theme.floatingWindowSurface
+-    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth) : Theme.windowRadius
+-    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH) : cornerRadius
++    readonly property color backgroundColor: connectedSurfaceOverride ? Theme.connectedSurfaceColor : spotlight ? Theme.withAlpha(Theme.hostSurface, 0.55) : Theme.floatingWindowSurface
++    readonly property real cornerRadius: connectedSurfaceOverride ? Theme.connectedSurfaceRadius : spotlight ? LauncherMetrics.spotlightRadius(modalWidth, _spotlightBarH) : Theme.windowRadius
++    readonly property real frameBottomRadius: spotlight && !connectedSurfaceOverride ? LauncherMetrics.spotlightBottomRadius(modalWidth, _contentImplicitH, _spotlightBarH) : cornerRadius
+     readonly property color borderColor: {
+         if (!SettingsData.dankLauncherV2BorderEnabled)
+             return Theme.outlineMedium;
