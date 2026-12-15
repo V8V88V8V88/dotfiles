@@ -3,7 +3,7 @@ some <a href="https://www.freecodecamp.org/news/dotfiles-what-is-a-dot-file-and-
 
 ## DMS UI patches
 
-`quickshell/dms.patch` holds my tweaks to the DMS UI, made against the current release (bar text shadow and semibold, bar tint when a workspace has windows, pill-shaped translucent spotlight). DMS runs them from `~/.config/quickshell/dms`, which `systemd/user/dms.service.d/shell-override.conf` points it at. DMS settings live in `dms/` (`~/.config/dms`).
+`quickshell/dms.patch` holds my tweaks to the DMS UI, made against the current release (bar text shadow and semibold, bar tint when a workspace has windows, pill-shaped translucent spotlight, translucent rounded clipboard). DMS runs them from `~/.config/quickshell/dms`, which `systemd/user/dms.service.d/shell-override.conf` points it at. DMS settings live in `dms/` (`~/.config/dms`).
 
 After a DMS update, run `bin/dms-apply-patches` and then `systemctl --user restart dms`.
 

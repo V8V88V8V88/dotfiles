@@ -1,6 +1,6 @@
 diff -ruN a/DCommon/Widgets/StyledText.qml b/DCommon/Widgets/StyledText.qml
---- a/DCommon/Widgets/StyledText.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/DCommon/Widgets/StyledText.qml	2026-12-15 01:21:46.057985198 +0530
+--- a/DCommon/Widgets/StyledText.qml	2026-12-15 11:20:16.056687078 +0530
++++ b/DCommon/Widgets/StyledText.qml	2026-12-15 11:20:16.117981944 +0530
 @@ -44,7 +44,18 @@
      color: Style.surfaceText
      font.pixelSize: Appearance.fontSize.normal
@@ -21,9 +21,22 @@ diff -ruN a/DCommon/Widgets/StyledText.qml b/DCommon/Widgets/StyledText.qml
      textFormat: Text.PlainText
      wrapMode: Text.WordWrap
      elide: Text.ElideRight
+diff -ruN a/Modals/Clipboard/ClipboardHistoryModal.qml b/Modals/Clipboard/ClipboardHistoryModal.qml
+--- a/Modals/Clipboard/ClipboardHistoryModal.qml	2026-12-15 11:20:15.990818877 +0530
++++ b/Modals/Clipboard/ClipboardHistoryModal.qml	2026-12-15 11:20:16.074169755 +0530
+@@ -75,7 +75,8 @@
+     useOverlayLayer: SettingsData.clipboardUseOverlayLayer
+     modalWidth: Math.min(ClipboardConstants.sizeWidth(SettingsData.clipboardSize), screenWidth - Theme.spacingXL * 2)
+     modalHeight: Math.min(ClipboardConstants.sizeHeight(SettingsData.clipboardSize), screenHeight - Theme.spacingXL * 2)
+-    backgroundColor: Theme.floatingWindowSurface
++    backgroundColor: Theme.withAlpha(Theme.hostSurface, 0.55)
++    cornerRadius: Theme.fieldHeightLarge / 2
+     enableShadow: true
+     closeOnEscapeKey: (contentLoader.item?.mode ?? "history") === "history"
+     onBackgroundClicked: hide()
 diff -ruN a/Modals/DLauncherV2/Components/LauncherMetrics.qml b/Modals/DLauncherV2/Components/LauncherMetrics.qml
---- a/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 01:21:45.999418016 +0530
+--- a/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 11:20:15.993818874 +0530
++++ b/Modals/DLauncherV2/Components/LauncherMetrics.qml	2026-12-15 11:20:16.074912803 +0530
 @@ -87,13 +87,14 @@
          return chromeHeight + (footer ? footerHeight : Theme.spacingM) + edgeInset + sectionBand + sizeRows(size) * (rowHeight + rowGap) + fadeLength;
      }
@@ -45,8 +58,8 @@ diff -ruN a/Modals/DLauncherV2/Components/LauncherMetrics.qml b/Modals/DLauncher
      }
  
 diff -ruN a/Modals/DLauncherV2/Components/LauncherSearchField.qml b/Modals/DLauncherV2/Components/LauncherSearchField.qml
---- a/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 01:21:45.999520368 +0530
+--- a/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 11:20:15.994952297 +0530
++++ b/Modals/DLauncherV2/Components/LauncherSearchField.qml	2026-12-15 11:20:16.074983808 +0530
 @@ -59,7 +59,10 @@
      textColor: Theme.onSurface
      font.pixelSize: Theme.fontSizeLarge
@@ -60,8 +73,8 @@ diff -ruN a/Modals/DLauncherV2/Components/LauncherSearchField.qml b/Modals/DLaun
      rightAccessoryWidth: modeViewport.visible ? modeViewport.width + Theme.spacingS : 0
  
 diff -ruN a/Modals/DLauncherV2/DLauncherV2ModalHost.qml b/Modals/DLauncherV2/DLauncherV2ModalHost.qml
---- a/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 01:21:46.000368525 +0530
+--- a/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 11:20:15.996143608 +0530
++++ b/Modals/DLauncherV2/DLauncherV2ModalHost.qml	2026-12-15 11:20:16.075746741 +0530
 @@ -104,6 +104,7 @@
  
      readonly property int baseWidth: LauncherMetrics.sizeWidth(_dmenuSizeOverride || SettingsData.dankLauncherV2Size)
@@ -84,8 +97,8 @@ diff -ruN a/Modals/DLauncherV2/DLauncherV2ModalHost.qml b/Modals/DLauncherV2/DLa
          if (!SettingsData.dankLauncherV2BorderEnabled)
              return Theme.outlineMedium;
 diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
---- a/Modules/DBar/DBarBody.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Modules/DBar/DBarBody.qml	2026-12-15 01:21:46.023040698 +0530
+--- a/Modules/DBar/DBarBody.qml	2026-12-15 11:20:16.017818851 +0530
++++ b/Modules/DBar/DBarBody.qml	2026-12-15 11:20:16.090528648 +0530
 @@ -509,7 +509,7 @@
          id: barBlur
          visible: false
@@ -122,8 +135,8 @@ diff -ruN a/Modules/DBar/DBarBody.qml b/Modules/DBar/DBarBody.qml
  
      function _updateShouldHideForWindows() {
 diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
---- a/Modules/DBar/DBarContent.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Modules/DBar/DBarContent.qml	2026-12-15 01:21:46.023103406 +0530
+--- a/Modules/DBar/DBarContent.qml	2026-12-15 11:20:16.018723541 +0530
++++ b/Modules/DBar/DBarContent.qml	2026-12-15 11:20:16.090582414 +0530
 @@ -1,4 +1,5 @@
  import QtQuick
 +import QtQuick.Effects
@@ -227,8 +240,8 @@ diff -ruN a/Modules/DBar/DBarContent.qml b/Modules/DBar/DBarContent.qml
                  overrideAxisLayout: true
                  forceVerticalLayout: true
 diff -ruN a/Widgets/BatteryMeter.qml b/Widgets/BatteryMeter.qml
---- a/Widgets/BatteryMeter.qml	2026-11-08 05:30:00.000000000 +0530
-+++ b/Widgets/BatteryMeter.qml	2026-12-15 01:21:46.038873572 +0530
+--- a/Widgets/BatteryMeter.qml	2026-12-15 11:20:16.034043830 +0530
++++ b/Widgets/BatteryMeter.qml	2026-12-15 11:20:16.101258065 +0530
 @@ -43,7 +43,7 @@
              return BatteryService.levelColor;
          if (root.lowState)
